@@ -17,6 +17,7 @@
 namespace nf {
 bool skip_intro = false;
 bool hide_hud = false;
+bool respawn = false;
 uint32_t fov_percent = 100;
 extern bool modern_buttons;  // src/common/buttons.cpp
 
@@ -204,6 +205,8 @@ const app::GameInfo app::kGame = {
     .options = {{"skip_intro", &nf::skip_intro, nullptr, "Skip intro movies",
                  "Starts without the EA and MGM logo movies"},
                 {"hide_hud", &nf::hide_hud, nullptr, "Hide the HUD", "For screenshots; at once, on foot and driving. The menus and pause screens stay."},
+                {"respawn", &nf::respawn, nullptr, "Respawn on death",
+                 "On foot: Bond comes back where he stood a few seconds before he died, with the health, armour and ammo he had there, instead of the mission failing."},
                 {"modern_buttons", &nf::modern_buttons, nullptr, "Modern button pictures",
                  "A controller's prompts as today's Xbox pad marks them: LB and RB for White and Black, Menu and View for Start and Back."},
                 {"fov_percent", nullptr, &nf::fov_percent, "Field of view (%)",

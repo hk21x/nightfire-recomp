@@ -30,6 +30,27 @@ Newest first. Each entry: date, what changed, what was learned, what's next.
 
 ## Log
 
+### 2026-12-13 - Respawn on death (PC Settings), position kept across restarts; HUD after a respawn
+
+- `respawn` (PC Settings, off by default, src/game/respawn.cpp): on foot, single player, a death puts Bond back at a
+  spot saved a few seconds earlier (health, armour, ammo of then) instead of failing the mission. Tested in Chain
+  Reaction from a real save: Bond comes back where expected.
+- Sound gone after a respawn: the death (0xAC390) raises the script event 6 (0x29A180[6]); the music director 0xCA620
+  turns it into the death cue (0x182738 / 0x182B6C, 0x2997D8 / 0x299340) during the death
+  animation, before the dead update 0xAC690 respawns. Now the event is taken back as 0xAC390 raises it when a spot is
+  kept: the sound stays (tested).
+- Position kept: each spot also goes to position.dat beside the exe with the level being played (0x1F658C, compared
+  with 0x070000xx ids in the code; 0x1F65C8 is the level just finished, 0 while playing). The first level of a run that
+  matches puts Bond there (moved, not revived). Tested: "level 0700000C" in Chain Reaction.
+- HP meter (left) gone after a respawn: actor +0x770 is the HUD (0x16 elements of 0x20: shown +0x24, value +0x22,
+  set by 0xB1A60), not animations. The single player dead update 0xAC690 hides them all (0xB1A30); multiplayer never
+  does. Each element is now kept in 0xAC390 before the death and put back at the respawn: the HP meter is back (tested). 0xCA620 is the
+  music director (event -> cue 0x182B6C, 0xC8B40 / 0xE0A70 stream), not a level script. The memory diff used to look
+  for it is gone again.
+ - Smoke OK on the CachyOS PC (clang 23) from the .iso: menu 24 draws a frame, relaunched into driving, 400 a frame,
+   no traps. That clang/glibc needs `#include <unistd.h>` in sdk/runtime/kernel/memory.cpp (ftruncate); added there
+   only for the run, an SDK fix of its own still to do. PR #1, fast-forwarded into main.
+
 ### 2026-11-15 - Stick sensitivity past the game's dead zone (Harry: 30% did not move)
 
 - Harry (Windows, 0f565b4): the stick dead zone works; the sensitivity is not linear, 30% does not move at all.
